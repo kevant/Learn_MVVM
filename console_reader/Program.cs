@@ -96,6 +96,23 @@ namespace console_reader
             return string.Empty;
         }
 
+        static string ReadOtherConsoleSafely(uint targetPid)
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = Environment.ProcessPath!, // Runs this same .exe
+                Arguments = $"--read-worker {targetPid}",
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true // Child starts with no console, leaving StdOut pipe intact
+            };
+
+            using var process = Process.Start(psi)!;
+            string output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            return output;
+        }
+
         static void Main(string[] args)
         {
             Console.WriteLine("start");
